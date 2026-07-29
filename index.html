@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128085;</text></svg>">
+<title>Globex — Camisaria, grade e capacitação: análise e projeto</title>
+
+<style>
+:root{
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
+  --good:#006300; --warn:#b45309; --crit:#d03b3b;
+  --accent-soft:#eaf2fc; --crit-soft:#fbecec; --good-soft:#e8f4ec; --warn-soft:#fdf3e0;
+  --screen:#ffffff; --screenbar:#f1f0ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181;
+    --good:#0ca30c; --warn:#fab219; --crit:#e66767;
+    --accent-soft:#12253c; --crit-soft:#2e1a1a; --good-soft:#13291b; --warn-soft:#2c2110;
+    --screen:#141413; --screenbar:#232322;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181;
+  --good:#0ca30c; --warn:#fab219; --crit:#e66767;
+  --accent-soft:#12253c; --crit-soft:#2e1a1a; --good-soft:#13291b; --warn-soft:#2c2110;
+  --screen:#141413; --screenbar:#232322;
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
+  --good:#006300; --warn:#b45309; --crit:#d03b3b;
+  --accent-soft:#eaf2fc; --crit-soft:#fbecec; --good-soft:#e8f4ec; --warn-soft:#fdf3e0;
+  --screen:#ffffff; --screenbar:#f1f0ec;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);line-height:1.55;font-size:15.5px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 80px}
+
+header.hero{padding:48px 0 8px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.brand .dot{width:10px;height:10px;border-radius:3px;background:var(--s1)}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:14px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--ink2);max-width:780px;font-size:16.5px}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 8px}
+h4{font-size:14px;margin:0 0 6px}
+section{margin-top:52px}
+.kicker{color:var(--s1);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.lede{color:var(--ink2);max-width:820px;margin-bottom:20px}
+p{margin-bottom:12px;color:var(--ink2)}
+p:last-child{margin-bottom:0}
+b,strong{color:var(--ink);font-weight:650}
+a{color:var(--s1)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+.grid{display:grid;gap:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 18px 14px}
+.tile .v{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:15px;font-weight:600;color:var(--ink2)}
+.tile .l{color:var(--ink2);font-size:13px;margin-top:4px}
+.tile .d{font-size:12px;color:var(--muted);margin-top:6px}
+.tile.hl{border-color:var(--s1);background:var(--accent-soft)}
+.tile.hot{border-color:var(--crit);background:var(--crit-soft)}
+.tile.hot .v{color:var(--crit)}
+.tile.gd{border-color:var(--s3);background:var(--good-soft)}
+.tile.gd .v{color:var(--good)}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--ink2);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--baseline);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:top;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.hot td{background:var(--crit-soft)}
+tr.hot td.name,tr.hot td.num{color:var(--crit);font-weight:700}
+td.name{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.badge.b1{background:var(--accent-soft);color:var(--s1)}
+.badge.ok{background:var(--good-soft);color:var(--good)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.crit{background:var(--crit-soft);color:var(--crit)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.mods{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.mod b{display:block;margin-bottom:5px;font-size:14.5px}
+.mod p{font-size:13px;color:var(--ink2);margin:0}
+.mod .badge{margin-top:9px}
+.mod.build{border-color:var(--crit);background:var(--crit-soft)}
+.mod.define{border-color:var(--s4);background:var(--warn-soft)}
+.mod.idle{border-color:var(--s4);background:var(--warn-soft)}
+
+ul.clean{list-style:none;margin:0}
+ul.clean li{padding:5px 0 5px 22px;position:relative;font-size:14px;color:var(--ink2)}
+ul.clean li::before{content:"";position:absolute;left:4px;top:12px;width:7px;height:7px;border-radius:2px;background:var(--s1)}
+ul.clean.g li::before{background:var(--good)}
+
+.callout{border-left:4px solid var(--s1);background:var(--surface);border-radius:0 12px 12px 0;padding:16px 18px;margin:18px 0;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.callout.warn{border-left-color:var(--s4)}
+.callout.crit{border-left-color:var(--crit)}
+.callout.good{border-left-color:var(--s3)}
+.callout p{font-size:14px;color:var(--ink2)}
+.callout h4{color:var(--ink)}
+
+footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--grid);color:var(--muted);font-size:12.5px}
+.src{font-size:12.5px;color:var(--muted);margin-top:12px}
+.src a{color:var(--muted)}
+
+/* ------------------------------------------------------------ bar chart */
+.bars{display:flex;align-items:flex-end;gap:26px;height:190px;border-bottom:2px solid var(--baseline);padding:0 8px;margin-top:8px}
+.bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;height:100%}
+.bval{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:5px;white-space:nowrap}
+.bstack{width:min(64px,100%);display:flex;flex-direction:column;justify-content:flex-end}
+.bseg{width:100%}
+.bseg.base{background:var(--s1);border-radius:0}
+.bseg.cam{background:var(--s2);border-radius:4px 4px 0 0}
+.bseg.only{border-radius:4px 4px 0 0}
+.blab{display:flex;gap:26px;padding:8px 8px 0;font-size:12.5px;color:var(--muted)}
+.blab span{flex:1;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 0;font-size:13px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* ---------------------------------------------------------- fluxo do pedido */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:18px}
+.fstep{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--s3);border-radius:12px;padding:14px 15px}
+.fstep.gap{border-top-color:var(--crit);background:var(--crit-soft)}
+.fstep .n{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.fstep b{display:block;margin:6px 0 5px;font-size:14.5px}
+.fstep p{font-size:12.5px;margin:0 0 9px}
+
+/* ------------------------------------------------------------- wireframes */
+.shot{background:var(--screen);border:1px solid var(--baseline);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.shot .bar{background:var(--screenbar);border-bottom:1px solid var(--border);padding:7px 12px;display:flex;align-items:center;gap:7px}
+.shot .bar .dots{display:flex;gap:4px}
+.shot .bar .dots i{width:8px;height:8px;border-radius:50%;background:var(--baseline);display:block}
+.shot .bar .t{font-size:11.5px;color:var(--muted);font-weight:600}
+.shot .body{padding:14px}
+.shotcap{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+.field{margin-bottom:10px}
+.field .lb{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;display:block;margin-bottom:3px}
+.field .in{border:1px solid var(--baseline);border-radius:6px;padding:6px 9px;font-size:12.5px;color:var(--ink);background:var(--page)}
+.field .in.dim{color:var(--muted)}
+
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--s1);color:var(--s1);background:var(--accent-soft);font-weight:600}
+.chip.n{border-color:var(--baseline);color:var(--muted);background:transparent;border-style:dashed}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:12px;overflow-x:auto}
+.tabs span{font-size:12px;padding:6px 11px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}
+.tabs span.on{color:var(--s1);border-bottom-color:var(--s1);font-weight:700}
+
+.mx{display:grid;gap:3px;font-size:12px;font-variant-numeric:tabular-nums}
+.mx.c5{grid-template-columns:auto repeat(4,minmax(0,1fr))}
+.mx div{padding:6px 4px;text-align:center;border-radius:4px;background:var(--page);color:var(--ink2);border:1px solid var(--grid)}
+.mx .h{background:transparent;border-color:transparent;color:var(--muted);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.mx .r{background:transparent;border-color:transparent;color:var(--ink2);font-weight:600;text-align:left;font-size:11.5px;padding-left:2px}
+.mx .f{background:var(--accent-soft);border-color:var(--s1);color:var(--s1);font-weight:700}
+.mx .z{color:var(--muted)}
+.mx .tot{background:var(--surface);border-color:var(--baseline);font-weight:700;color:var(--ink)}
+
+.minitab{width:100%;font-size:12px;border-collapse:collapse}
+.minitab th{font-size:10px;padding:5px 7px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--baseline)}
+.minitab td{padding:5px 7px;font-size:12px;border-bottom:1px solid var(--grid)}
+
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--grid)}
+.kv:last-child{border-bottom:none}
+.kv span:first-child{color:var(--ink2)}
+.kv span:last-child{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}
+.kv.hi span:last-child{color:var(--s3)}
+
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:18px}
+.phone{background:var(--screen);border:1px solid var(--baseline);border-radius:18px;overflow:hidden;padding:8px}
+.phone .notch{width:44px;height:4px;border-radius:99px;background:var(--baseline);margin:2px auto 8px}
+.phone .ptitle{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 4px 8px;border-bottom:1px solid var(--grid);margin-bottom:9px}
+.phone .pbody{padding:0 4px}
+.prow{border:1px solid var(--grid);border-radius:8px;padding:7px 8px;margin-bottom:6px;background:var(--page)}
+.prow .a{font-size:11.5px;font-weight:650;color:var(--ink);display:block}
+.prow .b{font-size:10.5px;color:var(--muted);display:block;margin-top:2px}
+.prow .tagm{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;display:inline-block;margin-top:4px}
+.prow .tagm.ok{background:var(--good-soft);color:var(--good)}
+.prow .tagm.go{background:var(--accent-soft);color:var(--s1)}
+.prow .tagm.wa{background:var(--warn-soft);color:var(--warn)}
+.pmap{height:96px;border-radius:8px;border:1px solid var(--grid);background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 22px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/26px 100%,
+  var(--page);position:relative;margin-bottom:8px}
+.pin{position:absolute;width:11px;height:11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--s1);border:1px solid var(--surface)}
+.pin.b{background:var(--s2)} .pin.c{background:var(--s3)} .pin.d{background:var(--s4)}
+.kan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.kancol{background:var(--page);border:1px solid var(--grid);border-radius:7px;padding:5px}
+.kancol .kt{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:4px;text-align:center}
+.kancard{background:var(--surface);border:1px solid var(--grid);border-radius:5px;padding:4px 5px;margin-bottom:4px;font-size:9.5px;color:var(--ink2);line-height:1.35}
+.kancard i{display:block;height:3px;border-radius:2px;margin-bottom:3px}
+
+/* ------------------------------------------------------------- etapas/valor */
+.phase{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px;
+       display:grid;grid-template-columns:38px minmax(0,1fr) minmax(118px,auto);gap:14px 18px;align-items:start}
+.phase .num{grid-column:1;grid-row:1;font-size:26px;font-weight:700;color:var(--s1);line-height:1.05;font-variant-numeric:tabular-nums}
+.phase .pc{grid-column:2;grid-row:1;min-width:0}
+.phase .pr{grid-column:3;grid-row:1;text-align:right}
+.phase.bonus .num{color:var(--s3)}
+.phase h3{margin-bottom:7px}
+.phase p{font-size:14px;margin-bottom:10px}
+.phase .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pr .v{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block;color:var(--ink);white-space:nowrap}
+.pr .v.free{color:var(--good);font-size:18px}
+.pr .c{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-top:3px;line-height:1.3}
+.pr .was{font-size:12.5px;color:var(--muted);text-decoration:line-through;display:block}
+@media(max-width:760px){
+  .phase{grid-template-columns:32px minmax(0,1fr)}
+  .phase .pr{grid-column:1/-1;grid-row:2;text-align:left;border-top:1px solid var(--grid);padding-top:12px}
+}
+
+.total{margin-top:20px;background:var(--ink);color:var(--page);border-radius:14px;padding:24px 26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px 28px}
+.total .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.6;display:block;margin-bottom:5px;font-weight:700}
+.total .big{font-size:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.total .sm{font-size:13px;opacity:.82;line-height:1.5}
+
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="brand"><span class="dot"></span> Hap Tecnologia · Proposta para a Globex</div>
+  <h1>A camisaria virou 29% do faturamento em sete meses. O cadastro ainda não sabe disso.</h1>
+  <p class="sub">Análise feita sobre os dados reais da base da Globex. Este documento mostra o que mudou na operação de vocês em 2026, onde isso trava hoje, o que o Hap já faz sem nenhum desenvolvimento, o que precisa ser construído — e por que o ponto central deste projeto é a capacitação das pessoas, não o software. Os valores estão no final. Julho de 2026.</p>
+</header>
+
+<!-- ========================================================== O CRESCIMENTO -->
+<section>
+  <div class="kicker">O que mudou</div>
+  <h2>Uma linha nova de produto reorganizou a empresa em 12 meses</h2>
+  <p class="lede">A Globex triplicou de tamanho desde 2024 e, no meio desse crescimento, entrou numa categoria que praticamente não existia na casa. Os números abaixo são dos pedidos de venda registrados na base.</p>
+
+  <div class="card">
+    <h4>Volume vendido por ano — total e participação da camisaria</h4>
+    <div class="bars">
+      <div class="bcol">
+        <span class="bval">R$ 8,5 mi</span>
+        <div class="bstack"><div class="bseg base only" style="height:70px"></div></div>
+      </div>
+      <div class="bcol">
+        <span class="bval">R$ 17,7 mi</span>
+        <div class="bstack"><div class="bseg cam" style="height:1px"></div><div class="bseg base" style="height:144px"></div></div>
+      </div>
+      <div class="bcol">
+        <span class="bval">R$ 13,6 mi</span>
+        <div class="bstack"><div class="bseg cam" style="height:33px"></div><div class="bseg base" style="height:78px"></div></div>
+      </div>
+    </div>
+    <div class="blab"><span>2024</span><span>2025</span><span>2026 · 7 meses</span></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--s1)"></i> Demais produtos</span>
+      <span><i class="sw" style="background:var(--s2)"></i> Camisaria — polo, camisa, camiseta</span>
+    </div>
+    <p class="note">2026 cobre apenas janeiro a julho. No mesmo ritmo, o ano fecha próximo de R$ 23 milhões.</p>
+  </div>
+
+  <div class="grid tiles" style="margin-top:14px">
+    <div class="tile gd"><div class="v">+107%</div><div class="l">de crescimento de 2024 para 2025</div><div class="d">R$ 8,5 mi → R$ 17,7 mi</div></div>
+    <div class="tile hl"><div class="v">29,3%</div><div class="l">do faturamento de 2026 vem da camisaria</div><div class="d">R$ 4,0 milhões em 7 meses</div></div>
+    <div class="tile"><div class="v">0,2%<small> → 29,3%</small></div><div class="l">salto da camisaria de 2025 para 2026</div><div class="d">de R$ 36 mil para R$ 4,0 milhões</div></div>
+    <div class="tile"><div class="v">248.070</div><div class="l">peças de camisaria vendidas em 2026</div><div class="d">contra 2.430 peças em todo o ano de 2025</div></div>
+  </div>
+
+  <div class="callout good">
+    <h4>Esta é a leitura mais importante do documento</h4>
+    <p>A camisaria <b>não é um produto que cresceu: é um negócio novo dentro da Globex</b>. Saiu de 0,2% para 29,3% do faturamento em um ano, e já é a categoria que mais cresce na casa. Nenhum processo interno foi redesenhado para ela — o cadastro, a venda e a expedição continuam operando com a lógica de boné, que é um produto sem grade.</p>
+    <p>O que está travando a expedição não é uma falha do sistema nem da equipe. É uma linha de produto de R$ 4 milhões que entrou usando o processo de outra.</p>
+  </div>
+</section>
+
+<!-- ============================================================== MERCADO -->
+<section>
+  <div class="kicker">Contexto de mercado</div>
+  <h2>A aposta da Globex está no lado certo do mercado</h2>
+  <p class="lede">Vale confirmar que a camisaria importada não é um pico passageiro. Os dados do setor mostram que a Globex entrou justamente na corrente que está crescendo:</p>
+
+  <div class="grid tiles">
+    <div class="tile"><div class="v">+25%</div><div class="l">de crescimento das importações de vestuário em 2025</div><div class="d">puxado por itens de menor preço e larga escala</div></div>
+    <div class="tile hl"><div class="v">53%</div><div class="l">das importações brasileiras de vestuário vêm da China</div><div class="d">seguida de Bangladesh, Vietnã e Paraguai</div></div>
+    <div class="tile"><div class="v">+1,1%</div><div class="l">é o crescimento previsto da produção têxtil nacional em 2026</div><div class="d">desaceleração frente aos 4,4% de 2025</div></div>
+    <div class="tile"><div class="v">R$ 203,9<small> bi</small></div><div class="l">movimentados pelo setor têxtil e de confecção em 2024</div><div class="d">dado da Abit</div></div>
+  </div>
+
+  <p style="margin-top:16px">A produção nacional desacelera para pouco mais de 1% enquanto o produto importado cresce a 25% ao ano. A Globex está do lado que avança — e cresceu 29% do próprio faturamento nessa categoria em sete meses. <b>O risco aqui não é apostar na camisaria: é escalar essa linha com um processo de expedição que já está no limite.</b></p>
+
+  <div class="src">
+    Fontes: <a href="https://www.abit.org.br/cont/perfil-do-setor">Abit — Perfil do Setor</a> ·
+    <a href="https://istoedinheiro.com.br/producao-da-industria-textil-brasileira-deve-crescer-11-em-2026-preve-abit">Abit / IstoÉ Dinheiro — projeção de produção 2026</a> ·
+    <a href="https://www.acontecenaindustria.com.br/industria-textil-e-de-confeccao-avanca-em-2025-e-entra-em-2026-sob-pressao-das-importacoes/">Indústria têxtil sob pressão das importações</a> ·
+    <a href="https://miriangasparin.com.br/2026/01/brasil-tenta-conter-avanco-de-importados-asiaticos-enquanto-setor-textil-reve-modelo-produtivo/">Avanço dos importados asiáticos</a>
+  </div>
+</section>
+
+<!-- ============================================================ O PROBLEMA -->
+<section>
+  <div class="kicker">O problema em uma imagem</div>
+  <h2>A expedição recebe 201 peças numa linha só, sem saber a grade</h2>
+  <p class="lede">O representante vende pelo código único. A expedição recebe uma quantidade grande de um código genérico e precisa descobrir por fora — telefone, WhatsApp, anotação — qual cor e qual tamanho separar. Não há erro de sistema nesse processo: há uma informação que nunca foi pedida a ninguém.</p>
+
+  <div class="two">
+    <div class="card">
+      <h4>Como a linha chega hoje</h4>
+      <div style="border:1px solid var(--baseline);border-left:3px solid var(--crit);border-radius:8px;padding:12px 14px;background:var(--page);margin-top:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink)">COD-3530 · Camisa polo malha piquet</div>
+        <div style="font-size:30px;font-weight:700;color:var(--crit);font-variant-numeric:tabular-nums;margin:6px 0 4px">406 peças</div>
+        <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Cor: não informada · Tamanho: não informado</div>
+      </div>
+      <p class="note">Dado real: este item vendeu 34.507 peças em apenas 85 linhas de pedido nos últimos 12 meses.</p>
+    </div>
+    <div class="card">
+      <h4>Como precisa chegar</h4>
+      <div style="margin-top:12px">
+        <div class="mx c5">
+          <div class="h"></div><div class="h">P</div><div class="h">M</div><div class="h">G</div><div class="h">GG</div>
+          <div class="r">Branca</div><div class="f">24</div><div class="f">48</div><div class="f">36</div><div class="f">12</div>
+          <div class="r">Preta</div><div class="f">18</div><div class="f">42</div><div class="f">30</div><div class="z">—</div>
+          <div class="r">Marinho</div><div class="f">20</div><div class="f">50</div><div class="f">40</div><div class="f">18</div>
+          <div class="r">Vermelha</div><div class="z">—</div><div class="f">28</div><div class="f">40</div><div class="z">—</div>
+        </div>
+      </div>
+      <p class="note">A mesma venda, destrinchada em cor e tamanho. Este é o objetivo do projeto.</p>
+    </div>
+  </div>
+
+  <div class="card scroll" style="margin-top:20px">
+    <h4 style="margin-bottom:10px">Onde o problema se concentra — últimos 12 meses</h4>
+    <table>
+      <thead><tr><th>Família</th><th class="num">Pedidos</th><th class="num">Linhas</th><th class="num">Peças</th><th class="num">Peças por linha</th></tr></thead>
+      <tbody>
+        <tr class="hot"><td class="name">Camisaria — polo, camisa, camiseta</td><td class="num">267</td><td class="num">1.244</td><td class="num">250.403</td><td class="num">201</td></tr>
+        <tr><td class="name">Boné, chapéu, viseira</td><td class="num">1.796</td><td class="num">25.996</td><td class="num">1.070.765</td><td class="num">41</td></tr>
+        <tr><td class="name">Demais itens</td><td class="num">1.503</td><td class="num">14.601</td><td class="num">479.061</td><td class="num">33</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="margin-top:16px">Cada linha de camisaria carrega, em média, 201 peças de um único código — cinco vezes mais que uma linha de boné. Nos campeões de volume a distorção é maior ainda: o COD-3524 vendeu 18.812 peças em apenas 30 linhas, mais de 600 peças por linha.</p>
+</section>
+
+<!-- ============================================================ OPERACAO -->
+<section>
+  <div class="kicker">Retrato da operação</div>
+  <h2>Uma base madura, com pouco problema — e um ponto de estrangulamento</h2>
+  <p class="lede">Dois anos de uso contínuo, sem instabilidade relevante. Os números abaixo dimensionam a operação que vai receber a mudança.</p>
+
+  <div class="grid tiles">
+    <div class="tile"><div class="v">2.349</div><div class="l">pedidos de venda em 12 meses</div><div class="d">quase 200 por mês</div></div>
+    <div class="tile"><div class="v">1.800.229</div><div class="l">peças vendidas no período</div><div class="d">média de 766 peças por pedido</div></div>
+    <div class="tile"><div class="v">41.841</div><div class="l">linhas de pedido digitadas</div><div class="d">17,8 linhas por pedido</div></div>
+    <div class="tile"><div class="v">1.107</div><div class="l">clientes ativos comprando</div><div class="d">1.060 produtos diferentes vendidos</div></div>
+    <div class="tile hl"><div class="v">72,2%</div><div class="l">dos pedidos entram pelo aplicativo</div><div class="d">1.697 dos 2.349 pedidos</div></div>
+    <div class="tile"><div class="v">3.521</div><div class="l">separações já registradas no Hap</div><div class="d">a expedição já usa o sistema</div></div>
+  </div>
+
+  <div class="callout">
+    <h4>A separação já é o processo real da casa</h4>
+    <p>As 3.521 separações registradas não são um módulo parado. É ali que a trava de grade vai agir — sobre um processo que já funciona e que a equipe já domina. Isso reduz muito o risco da mudança: não estamos introduzindo um controle novo numa área que não controla nada.</p>
+  </div>
+</section>
+
+<!-- ================================================================= FLUXO -->
+<section>
+  <div class="kicker">Como funciona hoje</div>
+  <h2>O caminho do pedido, do representante até a nota</h2>
+  <p class="lede">Este é o fluxo atual, já rodando na Globex. A única etapa que não existe está marcada em vermelho.</p>
+
+  <div class="flow">
+    <div class="fstep"><span class="n">Etapa 1</span><b>Representante</b><p>Digita o pedido no aplicativo, com ou sem internet, e envia quando houver sinal.</p><span class="badge ok">Já funciona</span></div>
+    <div class="fstep"><span class="n">Etapa 2</span><b>Comercial interno</b><p>Confere e libera o pedido, usando o fluxo de autorização que já existe.</p><span class="badge ok">Já funciona</span></div>
+    <div class="fstep gap"><span class="n">Etapa 3</span><b>Montagem do pack</b><p>Distribuir a quantidade vendida entre cor e tamanho, com trava obrigatória.</p><span class="badge crit">Não existe</span></div>
+    <div class="fstep"><span class="n">Etapa 4</span><b>Separação</b><p>Expedição separa, confere e fecha volume. Já é o processo real da casa.</p><span class="badge ok">Já funciona</span></div>
+    <div class="fstep"><span class="n">Etapa 5</span><b>Estoque e nota</b><p>Baixa de estoque, custo e emissão da nota fiscal a partir do item do pedido.</p><span class="badge ok">Já funciona</span></div>
+  </div>
+
+  <p style="margin-top:18px">Quatro das cinco etapas já estão prontas e em uso. A montagem do pack é a peça que falta — e é ela que faz as outras quatro passarem a trabalhar com cor e tamanho, <b>sem precisar reescrever nenhuma delas</b>.</p>
+</section>
+
+<!-- ================================================== O QUE O HAP JA TEM -->
+<section>
+  <div class="kicker">Ponto de partida</div>
+  <h2>O que o Hap já tem pronto, hoje</h2>
+  <p class="lede">Esta seção existe para deixar claro o que <b>não</b> está sendo cobrado. O Hap já trabalha com grade de cor e tamanho, e a mecânica está pronta no produto. Os esboços abaixo mostram as telas como elas existem.</p>
+
+  <div class="two" style="margin-top:22px">
+    <div>
+      <div class="shot">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">Cadastro de produto — Camisa polo piquet</span></div>
+        <div class="body">
+          <div class="tabs"><span>Dados</span><span>Fiscal</span><span class="on">Grade</span><span>Estoque</span><span>Preços</span></div>
+          <div class="field">
+            <span class="lb">Eixo 1 — Tamanho</span>
+            <div class="chips"><span class="chip">P</span><span class="chip">M</span><span class="chip">G</span><span class="chip">GG</span><span class="chip n">+ adicionar</span></div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <span class="lb">Eixo 2 — Cor</span>
+            <div class="chips"><span class="chip">Branca</span><span class="chip">Preta</span><span class="chip">Marinho</span><span class="chip">Vermelha</span><span class="chip n">+ adicionar</span></div>
+          </div>
+          <div class="field" style="margin-top:14px">
+            <span class="lb">Combinações que serão geradas</span>
+            <div class="in dim">16 itens de estoque — 4 tamanhos × 4 cores</div>
+          </div>
+        </div>
+      </div>
+      <p class="shotcap">O produto aceita dois eixos e o sistema monta a matriz sozinho. <b>Já existe.</b></p>
+    </div>
+
+    <div>
+      <div class="shot">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">Variações geradas — cada uma é um item real</span></div>
+        <div class="body">
+          <table class="minitab">
+            <thead><tr><th>Variação</th><th class="num">Estoque</th><th class="num">Custo</th><th class="num">Venda</th></tr></thead>
+            <tbody>
+              <tr><td>Polo · Branca · P</td><td class="num">142</td><td class="num">28,40</td><td class="num">69,90</td></tr>
+              <tr><td>Polo · Branca · M</td><td class="num">318</td><td class="num">28,40</td><td class="num">69,90</td></tr>
+              <tr><td>Polo · Branca · G</td><td class="num">276</td><td class="num">28,40</td><td class="num">69,90</td></tr>
+              <tr><td>Polo · Preta · M</td><td class="num">204</td><td class="num">29,10</td><td class="num">69,90</td></tr>
+              <tr><td>Polo · Marinho · G</td><td class="num">188</td><td class="num">29,10</td><td class="num">69,90</td></tr>
+              <tr><td>Polo · Vermelha · M</td><td class="num">96</td><td class="num">30,20</td><td class="num">72,90</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="shotcap">Cada cor/tamanho tem saldo, custo e histórico próprios. <b>Já existe.</b></p>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:22px">
+    <div>
+      <div class="shot">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">Pedido de venda — lançamento por grade</span></div>
+        <div class="body">
+          <div class="field"><span class="lb">Produto</span><div class="in">COD-3530 · Camisa polo malha piquet</div></div>
+          <div class="mx c5" style="margin:12px 0 10px">
+            <div class="h"></div><div class="h">P</div><div class="h">M</div><div class="h">G</div><div class="h">GG</div>
+            <div class="r">Branca</div><div class="f">24</div><div class="f">48</div><div class="f">36</div><div class="f">12</div>
+            <div class="r">Preta</div><div class="f">18</div><div class="f">42</div><div class="f">30</div><div class="z">—</div>
+            <div class="r">Marinho</div><div class="f">20</div><div class="f">50</div><div class="f">40</div><div class="f">18</div>
+            <div class="r">Total</div><div class="tot">62</div><div class="tot">140</div><div class="tot">106</div><div class="tot">30</div>
+          </div>
+          <div class="kv"><span>Total de peças</span><span>338</span></div>
+          <div class="kv"><span>Valor do item</span><span>R$ 23.626,20</span></div>
+        </div>
+      </div>
+      <p class="shotcap">Digitação direta nos cruzamentos, com totais por linha e coluna. <b>Já existe.</b></p>
+    </div>
+
+    <div>
+      <div class="shot">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">Custo e margem — Polo · Vermelha · M</span></div>
+        <div class="body">
+          <div class="kv"><span>Saldo em estoque</span><span>96 un</span></div>
+          <div class="kv"><span>Último custo de compra</span><span>R$ 30,20</span></div>
+          <div class="kv"><span>Custo médio</span><span>R$ 29,64</span></div>
+          <div class="kv"><span>Preço de venda</span><span>R$ 72,90</span></div>
+          <div class="kv hi"><span>Margem da variação</span><span>59,3%</span></div>
+          <div style="border-top:1px solid var(--grid);margin-top:10px;padding-top:10px">
+            <div class="kv"><span>Compras nos últimos 90 dias</span><span>240 un</span></div>
+            <div class="kv"><span>Vendas nos últimos 90 dias</span><span>168 un</span></div>
+            <div class="kv"><span>Giro</span><span>1,8×</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="shotcap">Custo, margem e giro por combinação, e não mais pelo código genérico. <b>Já existe.</b></p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <h4>O ponto mais caro da mudança já está resolvido</h4>
+    <p>Como cada cor/tamanho já é um item de verdade no sistema, a <b>baixa de estoque e a nota fiscal saem detalhadas por combinação sem nenhum desenvolvimento adicional</b>. Era o item de maior risco e maior custo do projeto, e ele não precisa ser construído — só ligado e validado.</p>
+  </div>
+</section>
+
+<!-- ============================================== USO REAL DO APP -->
+<section>
+  <div class="kicker">O ponto central deste projeto</div>
+  <h2>O aplicativo está sendo usado como bloco de pedido</h2>
+  <p class="lede">Aqui está a maior oportunidade da Globex hoje, e ela não é de software. São 69 usuários ativos e 72% dos pedidos entrando pelo aplicativo — mas o que a base registra do uso das demais funções é isto:</p>
+
+  <div class="grid tiles">
+    <div class="tile"><div class="v">69</div><div class="l">usuários ativos no sistema</div><div class="d">equipe interna e representantes</div></div>
+    <div class="tile hot"><div class="v">0</div><div class="l">visitas registradas no aplicativo</div><div class="d">recurso disponível e nunca utilizado</div></div>
+    <div class="tile hot"><div class="v">0</div><div class="l">roteiros de visita planejados</div><div class="d">recurso disponível e nunca utilizado</div></div>
+    <div class="tile hot"><div class="v">3</div><div class="l">oportunidades registradas no funil</div><div class="d">contra 1.107 clientes ativos na carteira</div></div>
+  </div>
+
+  <div class="callout crit">
+    <h4>Nenhum desses números é culpa da equipe</h4>
+    <p>Ninguém usa o que não sabe que existe. O aplicativo foi implantado para resolver o pedido — e resolveu: 72% do faturamento passa por ele. Mas roteiro, mapa da carteira, visita com GPS, funil de oportunidades e histórico do cliente <b>já estão pagos, já estão instalados e nunca foram apresentados à equipe</b>.</p>
+    <p>Com 1.107 clientes ativos e 3 oportunidades registradas, a Globex hoje não tem visibilidade nenhuma sobre carteira parada, cobertura de visita ou previsão de venda. Não porque falte ferramenta — porque a ferramenta nunca foi aberta.</p>
+  </div>
+
+  <p><b>É por isso que este projeto não é, no fundo, um projeto de desenvolvimento.</b> A parte de software é conhecida e delimitada. O que determina se a mudança vai dar certo é a adaptação de três equipes — comercial interno, expedição e representantes — a um jeito novo de trabalhar. Por isso a capacitação entra no pacote, e não como um extra opcional no fim da fatura.</p>
+</section>
+
+<!-- ============================================== FORCA DE VENDAS -->
+<section>
+  <div class="kicker">O que já está disponível</div>
+  <h2>Tudo isto já existe e será aberto para a equipe</h2>
+  <p class="lede">Nenhum item abaixo precisa de desenvolvimento. São recursos prontos, no aplicativo e no sistema, que entram na capacitação incluída no projeto.</p>
+
+  <div class="phones">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="ptitle">Roteiro da semana</div>
+      <div class="pbody">
+        <div class="prow"><span class="a">Segunda · 4 clientes</span><span class="b">Maringá — zona norte</span><span class="tagm ok">2 realizadas</span></div>
+        <div class="prow"><span class="a">Terça · 6 clientes</span><span class="b">Sarandi e Paiçandu</span><span class="tagm go">agendado</span></div>
+        <div class="prow"><span class="a">Quarta · 3 clientes</span><span class="b">Cianorte</span><span class="tagm go">agendado</span></div>
+        <div class="prow"><span class="a">Quinta · livre</span><span class="b">sem planejamento</span><span class="tagm wa">a definir</span></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="ptitle">Mapa de clientes</div>
+      <div class="pbody">
+        <div class="pmap">
+          <span class="pin" style="left:18%;top:22%"></span>
+          <span class="pin b" style="left:46%;top:14%"></span>
+          <span class="pin c" style="left:33%;top:52%"></span>
+          <span class="pin" style="left:64%;top:44%"></span>
+          <span class="pin d" style="left:78%;top:66%"></span>
+          <span class="pin c" style="left:52%;top:72%"></span>
+        </div>
+        <div class="prow"><span class="a">Malharia Centro Ltda</span><span class="b">1,2 km · comprou há 38 dias</span></div>
+        <div class="prow"><span class="a">Loja Vista Alegre</span><span class="b">3,8 km · sem compra há 91 dias</span></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="ptitle">Visita com GPS</div>
+      <div class="pbody">
+        <div class="prow"><span class="a">Malharia Centro Ltda</span><span class="b">Check-in 09:14 · posição registrada</span><span class="tagm ok">em andamento</span></div>
+        <div class="prow"><span class="a">Objetivo da visita</span><span class="b">Apresentar coleção nova de polo</span></div>
+        <div class="prow"><span class="a">Resultado</span><span class="b">Pedido gerado · R$ 4.280,00</span><span class="tagm ok">realizada</span></div>
+        <div class="prow"><span class="a">Próxima ação</span><span class="b">Retornar em 15 dias</span></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="ptitle">Funil de oportunidades</div>
+      <div class="pbody">
+        <div class="kan">
+          <div class="kancol"><div class="kt">Contato</div>
+            <div class="kancard"><i style="background:var(--s1)"></i>Uniformes RS</div>
+            <div class="kancard"><i style="background:var(--s1)"></i>Bazar Norte</div>
+          </div>
+          <div class="kancol"><div class="kt">Proposta</div>
+            <div class="kancard"><i style="background:var(--s4)"></i>Loja Vista Alegre</div>
+          </div>
+          <div class="kancol"><div class="kt">Ganho</div>
+            <div class="kancard"><i style="background:var(--s3)"></i>Malharia Centro</div>
+          </div>
+        </div>
+        <div class="prow" style="margin-top:8px"><span class="a">Oportunidade ganha vira cliente</span><span class="b">sem redigitar cadastro</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:26px">No aplicativo do representante</h3>
+  <div class="grid mods">
+    <div class="mod idle"><b>Roteiro semanal</b><p>Planejamento de domingo a sábado, com os clientes de cada dia e geração automática das visitas agendadas.</p><span class="badge warn">Pronto · nunca usado</span></div>
+    <div class="mod idle"><b>Mapa de clientes</b><p>Carteira no mapa, com distância e tempo desde a última compra, para montar o roteiro por proximidade.</p><span class="badge warn">Pronto · nunca usado</span></div>
+    <div class="mod idle"><b>Visitas com GPS</b><p>Check-in e check-out com posição registrada, objetivo, resultado e próxima ação. Nunca bloqueia por falta de sinal.</p><span class="badge warn">Pronto · nunca usado</span></div>
+    <div class="mod idle"><b>Funil de oportunidades</b><p>Quadro arrastável, atividades, anexos e conversão da oportunidade ganha em cliente sem redigitar cadastro.</p><span class="badge warn">Pronto · 3 registros</span></div>
+    <div class="mod"><b>Cadastro de produto pelo aplicativo</b><p>O representante cadastra produto direto do campo, inclusive lendo o código de barras ou gerando a descrição por foto.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Consulta de estoque e preço</b><p>Saldo, tabela de preço do cliente, galeria de fotos e ficha do produto, disponível offline.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Histórico do cliente</b><p>O que cada cliente já comprou, quais produtos e com que frequência — e quais clientes compram determinado produto.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Metas do representante</b><p>Acompanhamento da meta do mês direto no aplicativo.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Faturamentos e documentos</b><p>Consulta dos faturamentos do cliente e abertura do PDF da nota e do boleto pelo próprio aplicativo.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Trocas e devoluções</b><p>Registro da troca pelo representante, vinculada ao pedido de origem.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Extrato de comissão</b><p>O representante acompanha o próprio extrato sem depender do escritório.</p><span class="badge ok">Já existe</span></div>
+    <div class="mod"><b>Separação pelo aplicativo</b><p>Conferência de separação pelo celular, para quem opera na expedição.</p><span class="badge ok">Já existe</span></div>
+  </div>
+
+  <h3 style="margin-top:26px">No sistema, para a equipe interna</h3>
+  <div class="grid mods">
+    <div class="mod idle"><b>Cliente 360</b><p>Uma única tela com tudo do cliente: compras, produtos, faturamentos em aberto, contratos, anexos e histórico de relacionamento. Aberta direto do cadastro.</p><span class="badge warn">Pronto · nunca usado</span></div>
+    <div class="mod idle"><b>CRM completo no sistema</b><p>Funis próprios por processo, propostas com aceite do cliente, campos personalizados, formulários, automações e sequências de contato.</p><span class="badge warn">219 registros · uso parcial</span></div>
+    <div class="mod idle"><b>Atendimento e chat online</b><p>Central de conversas com o cliente, incluindo WhatsApp, dentro do próprio CRM, com histórico ligado ao cadastro.</p><span class="badge warn">Pronto · nunca usado</span></div>
+    <div class="mod"><b>Carteira e aging</b><p>Leitura de clientes por tempo sem compra, para direcionar o esforço do representante.</p><span class="badge ok">Já existe</span></div>
+  </div>
+</section>
+
+<!-- ============================================== O IMPULSO -->
+<section>
+  <div class="kicker">O que a Globex ganha</div>
+  <h2>O que muda na operação depois dessa virada</h2>
+  <p class="lede">Não são promessas de percentual. São consequências diretas do que passa a existir — e cada uma delas resolve algo que hoje é feito por fora do sistema.</p>
+
+  <div class="grid mods">
+    <div class="mod"><b>A expedição para de adivinhar</b><p>A distribuição por cor e tamanho chega pronta do comercial interno. Acaba o telefonema para descobrir o que separar, que é o que hoje trava a saída de 250 mil peças por ano.</p></div>
+    <div class="mod"><b>O estoque passa a ser confiável na camisaria</b><p>Saldo por cor e tamanho significa saber o que realmente falta. Numa linha de R$ 4 milhões, isso muda diretamente a decisão de importação.</p></div>
+    <div class="mod"><b>Compra melhor da China</b><p>Com giro por combinação, a Globex passa a saber quais tamanhos e cores giram e quais encalham — informação que hoje não existe e que define o próximo contêiner.</p></div>
+    <div class="mod"><b>Margem por variação, não por média</b><p>Custo e margem de cada cor e tamanho, em vez de um número médio do código genérico que esconde o item que dá prejuízo.</p></div>
+    <div class="mod"><b>Nota fiscal correta na origem</b><p>A nota sai refletindo o que saiu do estoque. Menos divergência com o cliente e menos retrabalho fiscal.</p></div>
+    <div class="mod"><b>Carteira sob controle</b><p>Com roteiro, visita e funil ativos, a Globex passa a enxergar cobertura de visita e cliente parado nos 1.107 clientes ativos — hoje, invisível.</p></div>
+    <div class="mod"><b>Representante mais produtivo em campo</b><p>Mapa, histórico do cliente e consulta de estoque na mão reduzem a dependência do escritório durante a visita.</p></div>
+    <div class="mod"><b>Nenhum pedido perdido em feira</b><p>O rascunho rápido acaba com a anotação em papel que se perde entre o evento e o escritório.</p></div>
+  </div>
+</section>
+
+<!-- ============================================== O QUE NAO TEMOS -->
+<section>
+  <div class="kicker">Escopo de desenvolvimento</div>
+  <h2>O que ainda não existe e será construído neste pacote</h2>
+  <p class="lede">São os pontos abaixo — e só eles. Nenhum reescreve o que já funciona; todos se encaixam no fluxo existente. Em vermelho, o que será desenvolvido. Em amarelo, o que precisa ser decidido antes de construir.</p>
+
+  <div class="grid mods" style="margin-top:18px">
+    <div class="mod build"><b>Vender no código único e expedir na grade</b><p>Hoje a cor e o tamanho são escolhidos no momento da venda. Vocês precisam do caminho inverso: vender no código único e destrinchar depois, dentro da empresa. Essa inversão não existe.</p><span class="badge crit">A construir</span></div>
+    <div class="mod build"><b>Tela de montagem do pack</b><p>Matriz de cor e tamanho com a quantidade vendida, o quanto já foi distribuído, o que falta, e sugestão automática pelo estoque disponível.</p><span class="badge crit">A construir</span></div>
+    <div class="mod build"><b>Trava antes da expedição</b><p>Bloqueio configurável que impede o pedido de avançar enquanto houver quantidade não montada.</p><span class="badge crit">A construir</span></div>
+    <div class="mod build"><b>Substituição do item mantendo o negociado</b><p>Trocar o item genérico pelas combinações reais preservando preço, desconto e comissão fechados com o cliente.</p><span class="badge crit">A construir</span></div>
+    <div class="mod build"><b>Pedido de feira no aplicativo</b><p>Rascunho só com nome, CNPJ e telefone, sem escolher produtos, com a descrição em texto livre — e a tela para a equipe interna convertê-lo em pedido completo.</p><span class="badge crit">A construir</span></div>
+    <div class="mod define"><b>Regra de divergência</b><p>Quando não houver saldo na cor ou tamanho pedido: corta, substitui ou deixa pendente? A regra ainda não existe e muda o desenho da tela.</p><span class="badge warn">A definir</span></div>
+    <div class="mod define"><b>O que o representante vê depois</b><p>O pedido dele muda depois de enviado. Precisamos decidir juntos o que ele enxerga no acompanhamento e na impressão.</p><span class="badge warn">A definir</span></div>
+    <div class="mod define"><b>Etiqueta por combinação</b><p>Se a conferência passa a ser por cor e tamanho, cada combinação pode precisar de etiqueta própria. A decisão altera a expedição.</p><span class="badge warn">A definir</span></div>
+  </div>
+</section>
+
+<!-- ============================================== ETAPAS E VALORES -->
+<section>
+  <div class="kicker">O projeto e o investimento</div>
+  <h2>Quatro etapas, mais a capacitação das equipes</h2>
+  <p class="lede">As etapas são sequenciais e cada uma entrega valor sozinha. Vocês podem parar entre uma e outra sem ficar com nada pela metade.</p>
+
+  <div class="phase">
+    <span class="num">1</span>
+    <div class="pc">
+      <h3>Definição do fluxo</h3>
+      <p>Trabalho conjunto com a equipe da Globex para fechar as regras que hoje estão em aberto. Dela saem o desenho do fluxo, o impacto em cada área e a confirmação dos valores das etapas seguintes.</p>
+      <ul class="clean">
+        <li>O que fazer quando faltar saldo na cor ou no tamanho</li>
+        <li>Em que ponto exato a trava age: liberação, separação ou nota fiscal</li>
+        <li>O que o representante enxerga depois que o pedido dele é montado</li>
+        <li>Se a conferência passa a ser por cor e tamanho, e se cada combinação precisa de etiqueta própria</li>
+        <li>Como a grade se aplica a bonés e chapéus, hoje fora do escopo</li>
+      </ul>
+      <div class="meta"><span class="badge warn">Definição, não desenvolvimento</span><span class="badge ok">Abatida do total</span></div>
+    </div>
+    <div class="pr"><span class="v">R$ 2.500</span><span class="c">abatido se seguir</span></div>
+  </div>
+
+  <div class="phase">
+    <span class="num">2</span>
+    <div class="pc">
+      <h3>Grade na venda e formulário de pedido novo</h3>
+      <p>Ligar o controle por cor e tamanho na Globex e migrar o pedido de venda para o formulário novo, que é onde a matriz de grade funciona. Esta etapa mexe na tela que a equipe usa todo dia — e por isso traz junto todas as melhorias acumuladas nela.</p>
+      <ul class="clean">
+        <li>Cadastro de grade nos 71 produtos de camisaria e geração das combinações</li>
+        <li>Lançamento do pedido em matriz de cor e tamanho</li>
+        <li>Formulário de venda novo: busca de produto, painel de margem, ficha técnica e impressão por grade</li>
+        <li>Validação de que estoque, custo e nota fiscal saem corretos por combinação</li>
+      </ul>
+      <div class="meta"><span class="badge b1">Complexidade média</span><span class="badge warn">Muda a rotina de digitação</span></div>
+    </div>
+    <div class="pr"><span class="v">R$ 3.000</span><span class="c">valor fechado</span></div>
+  </div>
+
+  <div class="phase">
+    <span class="num">3</span>
+    <div class="pc">
+      <h3>Montagem do pack e trava de expedição</h3>
+      <p>A etapa central do desenvolvimento: manter a venda no código único e destrinchar a grade dentro da empresa, antes da expedição.</p>
+      <ul class="clean">
+        <li>Tela de montagem com matriz, saldo a distribuir e sugestão pelo estoque</li>
+        <li>Substituição do item genérico pelas combinações reais, preservando preço, desconto e comissão</li>
+        <li>Trava configurável: o pedido não avança com quantidade não montada</li>
+        <li>Registro de quem montou e quando</li>
+        <li>Separação e conferência passando a enxergar cor e tamanho</li>
+      </ul>
+      <div class="meta"><span class="badge crit">Complexidade alta</span><span class="badge crit">Toca estoque, expedição e nota fiscal</span></div>
+    </div>
+    <div class="pr"><span class="v">R$ 5.000</span><span class="c">valor fechado</span></div>
+  </div>
+
+  <div class="phase">
+    <span class="num">4</span>
+    <div class="pc">
+      <h3>Pedido de feira no aplicativo</h3>
+      <p>Fluxo rápido e separado, liberado apenas para o usuário do Júnior, para registrar pedidos durante feiras sem perder tempo.</p>
+      <ul class="clean">
+        <li>Cabeçalho apenas com nome do cliente, CNPJ e telefone</li>
+        <li>Descrição do pedido em texto livre, sem escolher produtos</li>
+        <li>Tela no sistema para a equipe interna converter o rascunho em pedido completo</li>
+      </ul>
+      <div class="callout" style="margin:12px 0 0;padding:12px 14px">
+        <p style="font-size:13.5px"><b>Funcionar sem internet já existe hoje.</b> O aplicativo já digita offline e envia sozinho quando o sinal volta — isso não precisa ser desenvolvido e vale para este fluxo também.</p>
+      </div>
+      <div class="meta"><span class="badge b1">Complexidade média</span><span class="badge ok">Independente das etapas 2 e 3</span></div>
+    </div>
+    <div class="pr"><span class="v">R$ 3.000</span><span class="c">valor fechado</span></div>
+  </div>
+
+  <div class="phase bonus">
+    <span class="num">+</span>
+    <div class="pc">
+      <h3>Capacitação das equipes <span class="badge ok">incluída</span></h3>
+      <p>É a parte que decide se o projeto dá certo. Capacitação das três equipes afetadas e abertura de tudo o que já está pago e disponível no sistema e no aplicativo.</p>
+      <ul class="clean g">
+        <li>Representantes: roteiro semanal, mapa da carteira, visita com GPS, funil de oportunidades, histórico do cliente, metas e extrato de comissão</li>
+        <li>Comercial interno: formulário de venda novo, montagem do pack, Cliente 360 e CRM do sistema</li>
+        <li>Expedição: separação e conferência por cor e tamanho</li>
+        <li>Acompanhamento presencial na virada, nos primeiros dias de operação</li>
+      </ul>
+      <div class="meta"><span class="badge ok">Sem cobrança à parte</span><span class="badge b1">Presencial + remoto</span></div>
+    </div>
+    <div class="pr"><span class="was">R$ 3.000</span><span class="v free">incluída</span><span class="c">no projeto</span></div>
+  </div>
+
+  <div class="total">
+    <div>
+      <span class="lbl">Investimento total do projeto</span>
+      <span class="big">R$ 14.000</span>
+    </div>
+    <div>
+      <span class="lbl">Pagamento</span>
+      <span class="sm">Em até 4×, sendo a primeira no aceite. A etapa 1 é abatida integralmente do total quando as demais forem aprovadas.</span>
+    </div>
+    <div>
+      <span class="lbl">Incluso</span>
+      <span class="sm">Desenvolvimento, publicação no ambiente da Globex, publicação da nova versão do aplicativo nas lojas, capacitação das três equipes, acompanhamento presencial na virada e uma rodada de ajuste após a homologação.</span>
+    </div>
+  </div>
+
+  <div class="callout">
+    <h4>A etapa 4 pode andar sozinha</h4>
+    <p>O pedido de feira não depende da grade. Se o calendário de feiras apertar, ela pode ser executada antes das etapas 2 e 3, sem prejuízo nenhum para o restante do projeto.</p>
+  </div>
+</section>
+
+<!-- ============================================== REIMPLANTACAO -->
+<section>
+  <div class="kicker">O que fica fora</div>
+  <h2>A abertura do estoque atual</h2>
+  <p class="lede">Um único item fica fora do valor acima, e é justamente o mais sensível da virada.</p>
+  <p>Hoje a base tem <b>um único produto com grade configurada e nenhuma combinação gerada</b>. Todo o saldo vive no código único. No dia da virada, o saldo de cada um dos 71 produtos de camisaria precisa ser aberto entre as combinações reais — quantas peças brancas P, quantas pretas M, e assim por diante.</p>
+  <p>Isso é <b>contagem física no estoque de vocês</b>, feita pela equipe da Globex, não processamento de sistema. Podemos apoiar com planilha de contagem e importação do resultado, mas o levantamento em si depende do inventário da casa. Combinamos o formato na etapa 1.</p>
+</section>
+
+<!-- ============================================== RISCOS -->
+<section>
+  <div class="kicker">Riscos</div>
+  <h2>O que preserva a operação durante a mudança</h2>
+
+  <div class="grid mods">
+    <div class="mod"><b>Nada muda antes de ser ligado</b><p>O controle por cor e tamanho e a trava de montagem são acionados por configuração. Até serem ligados na Globex, a operação roda exatamente como hoje.</p></div>
+    <div class="mod"><b>A camisaria primeiro, o resto depois</b><p>Os 71 produtos de camisaria entram primeiro. Bonés e chapéus — 60% das peças — continuam no código único até vocês decidirem.</p></div>
+    <div class="mod"><b>Etapas independentes</b><p>Cada etapa entra em produção e é validada antes da seguinte começar. Vocês podem parar entre uma e outra.</p></div>
+    <div class="mod"><b>Histórico preservado</b><p>Pedidos, notas e estoque anteriores à virada continuam como estão. A mudança vale para a frente, não reescreve o passado.</p></div>
+  </div>
+
+  <div class="callout crit">
+    <h4>O atrito real, dito com clareza</h4>
+    <p><b>A etapa 2 muda o formulário de pedido que a equipe usa todos os dias.</b> É uma tela nova, com ganhos reais, mas que exige readaptação de quem digita. Numa operação madura como a de vocês, é esse o item que mais gera ruído nos primeiros quinze dias — mais do que a montagem do pack, que é uma etapa nova e por isso não concorre com nenhum hábito já formado.</p>
+    <p>Este é o motivo de a capacitação estar incluída no projeto e não vendida à parte: o risco desta mudança está nas pessoas, não no código.</p>
+  </div>
+</section>
+
+<!-- ============================================== PROXIMO PASSO -->
+<section>
+  <div class="kicker">Próximo passo</div>
+  <h2>Começar pela definição</h2>
+  <p class="lede">A etapa 1 fecha as regras que hoje estão em aberto e devolve o desenho do fluxo, o impacto em cada área e a confirmação dos valores das etapas seguintes. Custa R$ 2.500, leva poucos dias e é abatida integralmente se o projeto seguir.</p>
+  <p>É a única decisão necessária agora.</p>
+</section>
+
+<footer>
+  Análise elaborada sobre os dados da base da Globex, em julho de 2026. Volumes e faturamento referem-se aos pedidos de venda registrados no sistema. As telas ilustradas representam recursos já existentes no Hap, com dados fictícios. Valores válidos por 30 dias.
+</footer>
+
+</div>
+
+</body>
+</html>
